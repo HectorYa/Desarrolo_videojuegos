@@ -40,6 +40,8 @@ namespace MageHero
 
             // Volcán: música de persecución mientras el jefe o los enemigos van a por el jugador.
             if (levelInfo.levelId == "volcan") ChaseMusic.Attach(levelInfo.gameObject, source);
+            // Otoño, Desierto y Costa Chatarra: música "Corre" mientras el Gólem o los dragones pelean con el mago.
+            else ChaseMusic.Attach(levelInfo.gameObject, source, ChaseMusic.Mode.LevelBoss, "Corre");
         }
 
         static int exclusiveDepth;
