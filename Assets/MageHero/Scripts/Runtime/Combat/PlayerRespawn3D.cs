@@ -14,6 +14,8 @@ namespace MageHero
         [Min(0f)] public float respawnInvulnerability = 2.5f;
         public float calmEnemiesRadius = 8f;
         public float calmEnemiesSeconds = 3f;
+        [Tooltip("Segundos extra (además de la invulnerabilidad) en los que los jefes no empiezan ataques tras revivir.")]
+        public float bossCalmExtraSeconds = 3f;
         [Tooltip("Por debajo de esta altura no se guarda la posición de muerte (caídas al vacío).")]
         public float minValidY = -20f;
         public UnityEvent onRespawned = new UnityEvent();
@@ -67,6 +69,7 @@ namespace MageHero
 
             health.Revive(respawnInvulnerability);
             EnemyAI3D.CalmAround(pos, calmEnemiesRadius, calmEnemiesSeconds);
+            BossCalm.Begin(respawnInvulnerability + bossCalmExtraSeconds);   // los jefes no atacan mientras el mago se aleja
             if (UIManager.Instance != null) UIManager.Instance.ShowMessage("¡Has revivido! Sigue intentándolo", 2f);
             onRespawned.Invoke();
             StopAllCoroutines();

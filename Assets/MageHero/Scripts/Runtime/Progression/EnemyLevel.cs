@@ -98,7 +98,7 @@ namespace MageHero
 
         void LateUpdate()
         {
-            if (labelCanvas != null) return;
+            if (labelCanvas != null) { labelCanvas.enabled = !WorldHealthBar3D.HideWorldLabels; return; }
             if (startTime < 0f) startTime = Time.time;
             // Espera a que WorldHealthBar3D cree su barra (así ella no cuenta este cartel al calcular su altura).
             var bar = transform.Find("HealthBar");

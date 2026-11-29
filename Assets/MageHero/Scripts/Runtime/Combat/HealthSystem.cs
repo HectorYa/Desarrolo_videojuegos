@@ -123,6 +123,14 @@ namespace MageHero
             Notify();
         }
 
+        /// Fija la vida actual sin eventos de daño ni curación (al cargar una partida guardada). Nunca mata.
+        public void SetCurrent(float value)
+        {
+            if (IsDead) return;
+            Current = Mathf.Clamp(value, 1f, maxHealth);
+            Notify();
+        }
+
         /// Penalización que ignora la invulnerabilidad y nunca baja de 'minimum' (no mata). Útil en el quiz.
         public void Drain(float amount, float minimum = 1f)
         {

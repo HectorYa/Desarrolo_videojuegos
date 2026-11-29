@@ -13,6 +13,10 @@ namespace MageHero
         public Vector2 sizeInPixels = new Vector2(140f, 16f);
         public float pixelScale = 0.01f;
         public bool hideWhenFull = true;
+
+        /// true durante las cinemáticas (intro, puente...): los carteles de los enemigos no deben verse en pantalla.
+        public static bool HideWorldLabels =>
+            IntroCinematic.IsPlaying || (UIManager.Instance != null && UIManager.Instance.InCinematic);
         public Color fullColor = new Color(0.36f, 0.85f, 0.42f), lowColor = new Color(0.95f, 0.27f, 0.27f);
 
         Canvas canvas;
@@ -67,11 +71,21 @@ namespace MageHero
                 top = Mathf.Max(top, c.localPosition.y + rt.sizeDelta.y * c.localScale.y * 0.5f);
             }
             if (top > 0f) return top + 0.25f;
-            var rends = GetComponentsInChildren<Renderer>();
-            if (rends.Length == 0) return 2.2f;
-            Bounds b = rends[0].bounds;
-            foreach (var r in rends) b.Encapsulate(r.bounds);
-            return b.max.y - transform.position.y + 0.35f;
+            // Solo el cuerpo visible: sin partículas, estelas, luces ni piezas ocultas (antes la barra del Gólem
+            // quedaba flotando muy por encima porque contaba efectos y rocas que no forman parte de su cuerpo).
+            bool any = false; Bounds b = default;
+            foreach (var r in GetComponentsInChildren<Renderer>())
+            {
+                if (!(r is MeshRenderer || r is SkinnedMeshRenderer) || !r.enabled || !r.gameObject.activeInHierarchy) continue;
+                if (r.GetComponentInParent<Canvas>() != null) continue;
+                if (!any) { b = r.bounds; any = true; } else b.Encapsulate(r.bounds);
+            }
+            float h = any ? b.max.y - transform.position.y : 2.2f;
+            // Con colisionador (jefes): como mucho un poco por encima de su cápsula.
+            var col = GetComponent<Collider>();
+            if (col != null && !col.isTrigger && col.enabled)
+                h = Mathf.Min(h, col.bounds.max.y - transform.position.y + 0.6f);
+            return Mathf.Max(1.2f, h) + 0.35f;
         }
 
         void LateUpdate()
@@ -88,7 +102,8 @@ namespace MageHero
             shown = instant ? target : Mathf.MoveTowards(shown, target, Time.deltaTime * 2.5f);
             fill.anchorMax = new Vector2(shown, 1f);
             fillImage.color = Color.Lerp(lowColor, fullColor, shown);
-            if (hideWhenFull) canvas.enabled = target < 0.999f;
+            bool show = !hideWhenFull || target < 0.999f;
+            if (hideWhenFull || HideWorldLabels) canvas.enabled = show && !HideWorldLabels;
         }
 
         static Image NewImage(string name, Transform parent, Color color)

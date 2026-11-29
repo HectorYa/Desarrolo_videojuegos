@@ -99,7 +99,7 @@ namespace MageHero
             float dist = to.magnitude;
             g.LookAt(player.position + Vector3.up * 1.4f);
 
-            if (acting) return;
+            if (acting || BossCalm.Active) return;                  // tregua tras revivir al mago
             if (Time.time >= nextThink)
             {
                 nextThink = Time.time + 0.25f;

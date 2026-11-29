@@ -7,10 +7,25 @@ namespace MageHero
     /// (antes estaba dentro de UIText.cs y Unity lo quitaba al cargar: "references runtime script in scene file").
     public class Billboard : MonoBehaviour
     {
+        Canvas canvas;
+        bool enemyLabel, wasHidden;
+
+        void Start()
+        {
+            // Carteles de los enemigos (ejercicio, "Nv"): se ocultan durante las cinemáticas.
+            var hs = GetComponentInParent<HealthSystem>();
+            enemyLabel = hs != null && hs.team == Team.Enemy;
+            canvas = GetComponent<Canvas>();
+        }
+
         void LateUpdate()
         {
             var c = Camera.main;
             if (c != null) transform.rotation = c.transform.rotation;
+            if (!enemyLabel || canvas == null) return;
+            bool hide = WorldHealthBar3D.HideWorldLabels;
+            if (hide) { if (canvas.enabled) { canvas.enabled = false; wasHidden = true; } }
+            else if (wasHidden) { canvas.enabled = true; wasHidden = false; }
         }
 
         /// Vuelve a poner Billboard en las etiquetas del mundo que lo perdieron (escenas guardadas con la versión antigua).

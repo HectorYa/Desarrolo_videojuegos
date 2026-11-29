@@ -48,6 +48,31 @@ namespace MageHero
         public UnityEvent onRepaired = new UnityEvent();
 
         public BridgeState State { get; private set; } = BridgeState.Intact;
+
+        /// Estado que se guarda en la partida: lo que está en curso cuenta como terminado.
+        public BridgeState SavedState =>
+            State == BridgeState.Collapsing ? BridgeState.Broken :
+            State == BridgeState.Repairing ? BridgeState.Repaired : State;
+
+        /// Al cargar una partida: deja el puente roto (sin la cinemática) o ya reparado.
+        public void RestoreSavedState(BridgeState saved)
+        {
+            if (State != BridgeState.Intact) return;
+            if (saved == BridgeState.Repaired) { State = BridgeState.Repaired; onRepaired.Invoke(); return; }   // el puente sigue entero
+            if (saved == BridgeState.Broken) StartCoroutine(RestoreBroken());
+        }
+
+        IEnumerator RestoreBroken()
+        {
+            State = BridgeState.Collapsing;                                   // evita que la zona dispare la cinemática
+            BreakBridge();
+            yield return SimulateCollapse(1.2f);
+            StartCoroutine(FloatDebris());
+            State = BridgeState.Broken;
+            onCollapsed.Invoke();
+            string where = string.IsNullOrEmpty(clueZoneName) ? "en otra zona del mapa" : $"cerca de «{clueZoneName}»";
+            UIManager.Instance?.SetObjective($"Objetivo: repara el puente (F).  ¿Atascado? Dicen que el Maestro Athan dejó un pergamino {where}.");
+        }
         public ArithmeticEquation CurrentEquation { get; private set; }
 
         Transform player;

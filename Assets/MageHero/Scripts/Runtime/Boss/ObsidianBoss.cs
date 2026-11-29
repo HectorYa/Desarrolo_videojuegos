@@ -220,7 +220,7 @@ namespace MageHero
 
         // ------------------------------------------------------------------ combate
         bool PlayerAvailable =>
-            player != null && playerHealth != null && !playerHealth.IsDead && !GameOverScreen.IsOpen &&
+            player != null && playerHealth != null && !playerHealth.IsDead && !GameOverScreen.IsOpen && !BossCalm.Active &&
             (UIManager.Instance == null || (!UIManager.Instance.IsModalOpen && !UIManager.Instance.InCinematic));
 
         void Fight()

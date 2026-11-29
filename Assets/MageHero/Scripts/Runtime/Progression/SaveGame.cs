@@ -31,6 +31,12 @@ namespace MageHero
             PlayerPrefs.SetInt(P + "Level", pl != null ? pl.Level : 1);
             PlayerPrefs.SetInt(P + "Kills", pl != null ? pl.KillProgress : 0);
             PlayerPrefs.SetFloat(P + "Bonus", pl != null ? pl.BonusHealth : 0f);
+            // Vida actual: al cargar NO se rellena (antes guardar y cargar curaba toda la vida).
+            var hs = player.GetComponentInParent<HealthSystem>();
+            PlayerPrefs.SetFloat(P + "HP", hs != null && !hs.IsDead ? hs.Current : -1f);
+            // Estado del puente del nivel (si lo hay): roto o reparado.
+            var bridge = BridgePuzzleManager.Instance;
+            PlayerPrefs.SetInt(P + "Bridge", bridge != null ? (int)bridge.SavedState : -1);
             PlayerPrefs.SetString(P + "Time", DateTime.Now.ToString("dd/MM HH:mm"));
             PlayerPrefs.Save();
             return true;
@@ -38,7 +44,7 @@ namespace MageHero
 
         public static void Delete()
         {
-            foreach (var k in new[] { "Scene", "X", "Y", "Z", "Yaw", "Level", "Kills", "Bonus", "Time" }) PlayerPrefs.DeleteKey(P + k);
+            foreach (var k in new[] { "Scene", "X", "Y", "Z", "Yaw", "Level", "Kills", "Bonus", "HP", "Bridge", "Time" }) PlayerPrefs.DeleteKey(P + k);
             PlayerPrefs.Save();
         }
 
@@ -90,6 +96,13 @@ namespace MageHero
                     var pc = player.GetComponent<PlayerController>(); if (pc != null) pc.ResetMotion();
                     var pl = PlayerLevel.Instance;
                     if (pl != null) pl.Restore(PlayerPrefs.GetInt(P + "Level", 1), PlayerPrefs.GetInt(P + "Kills", 0), PlayerPrefs.GetFloat(P + "Bonus", 0f));
+                    // Restore() rellena la vida: se vuelve a poner la que tenía al guardar.
+                    float hp = PlayerPrefs.GetFloat(P + "HP", -1f);
+                    var hs = player.GetComponentInParent<HealthSystem>();
+                    if (hs != null && hp > 0f) hs.SetCurrent(hp);
+                    var bridge = BridgePuzzleManager.Instance;
+                    int bridgeState = PlayerPrefs.GetInt(P + "Bridge", -1);
+                    if (bridge != null && bridgeState >= 0) bridge.RestoreSavedState((BridgePuzzleManager.BridgeState)bridgeState);
                     var cam = Camera.main != null ? Camera.main.GetComponent<IsoCameraFollow>() : null;
                     if (cam != null) cam.Snap();
                     UIManager.Instance?.ShowMessage("Partida cargada. ¡Sigue tu aventura!", 3f);

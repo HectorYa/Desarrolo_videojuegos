@@ -119,10 +119,10 @@ namespace MageHero
             if (landsInPhase2 && !phase2 && hs.Normalized < 0.5f && !AnyHeadBusy()) { StartCoroutine(Land()); return; }
             if (chargesInPhase2 && !phase2 && hs.Normalized < 0.5f && !AnyHeadBusy()) { StartCoroutine(Enrage()); return; }
             // Sin combos injustos: mientras el mago está congelado no empieza ataques nuevos.
-            bool playerFrozen = PlayerStatus.Frozen;
+            bool playerFrozen = PlayerStatus.Frozen || BossCalm.Active;   // también en la tregua tras revivir
             if (playerFrozen) nextFire = Mathf.Max(nextFire, Time.time + 0.6f);
             if (!playerFrozen && Time.time >= nextAbility && !AnyHeadBusy() && dist <= maxRange && StartAbility(dist)) return;
-            if (!flying && dist < 4.6f * size && Time.time >= nextSwipe && !AnyHeadBusy()) { StartCoroutine(TailSwipe()); return; }
+            if (!playerFrozen && !flying && dist < 4.6f * size && Time.time >= nextSwipe && !AnyHeadBusy()) { StartCoroutine(TailSwipe()); return; }
             if (flying && keepAway > 0f && dist < keepAway) Retreat(-to.normalized);
 
             if (!playerFrozen && Time.time >= nextFire && !AnyHeadBusy() && dist >= minRange * (flying ? 1f : 0.4f) && dist <= maxRange)
