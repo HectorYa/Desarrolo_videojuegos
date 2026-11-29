@@ -18,7 +18,11 @@ namespace MageHero
         public float maxHealth = 480f, damage = 24f, attackCooldown = 1.5f, attackRange = 3.2f, moveSpeed = 2.1f;
         public float wakeRadius = 15f, scale = 2.3f;
 
+        [Tooltip("Dragones: radio de su territorio (pasean y persiguen dentro de él).")]
+        public float territoryRadius = 34f;
+
         public bool IsAwake { get; private set; }
+        public bool IsDragon => kind == Kind.Azhar || kind == Kind.Hidrakhan;
 
         EnemyAI3D ai;
         HealthSystem health;
@@ -196,7 +200,16 @@ namespace MageHero
                 if (kind == Kind.Numeric) { ai.attackDamage = damage; ai.attackCooldown = attackCooldown; ai.attackRange = attackRange; }
                 ai.moveSpeed = moveSpeed; ai.detectionRange = wakeRadius + 6f; ai.closeSenseRange = wakeRadius;
                 ai.loseRange = wakeRadius + 14f; ai.leashRange = 16f; ai.requireLineOfSight = false;
-                ai.enabled = false;                                   // dormido hasta que llegue el mago
+                if (IsDragon)
+                {
+                    // Los dragones se mueven libremente por su territorio: pasean mientras duermen y, despiertos,
+                    // persiguen al mago por toda la zona (antes se volvían a los 16 m de su sitio).
+                    ai.leashRange = territoryRadius;
+                    ai.loseRange = territoryRadius;
+                    ai.roamTerritory = true; ai.roamRadius = territoryRadius * 0.55f;
+                    ai.passive = true;                                // solo pasea hasta que llegue el mago
+                }
+                else ai.enabled = false;                              // dormido hasta que llegue el mago
             }
             var l = new GameObject("AuraJefe").AddComponent<Light>();
             l.transform.SetParent(transform, false); l.transform.localPosition = Vector3.up * 2f;
@@ -213,6 +226,7 @@ namespace MageHero
             if (d.magnitude > wakeRadius) return;
             IsAwake = true;
             ai.enabled = true;
+            ai.passive = false;
             CameraShake3D.Shake(0.3f, 0.7f);
             UIManager.Instance?.ShowMessage($"¡{bossName} despierta!  Derrótalo para completar el nivel", 3.5f);
         }

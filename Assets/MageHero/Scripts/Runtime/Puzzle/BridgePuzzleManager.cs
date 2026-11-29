@@ -940,13 +940,14 @@ namespace MageHero
             lightGo.transform.position = transform.position + Vector3.up * 2f;
             var light = lightGo.AddComponent<Light>(); light.type = LightType.Point; light.range = 14f; light.intensity = 4f; light.color = new Color(0.5f, 1f, 1f);
             StartCoroutine(RisingNumbers(c, len, 2.8f));
+            MageAudio.PlayBridgeRepair(MageAudio.BridgeRepairSound.Magic, c);
             yield return new WaitForSeconds(0.6f);
 
             // de las orillas al centro
             var order = new List<Piece>(pieces);
             order.Sort((a, b) => MiddleFraction(b.pos).CompareTo(MiddleFraction(a.pos)));
             const float flight = 0.9f, stagger = 0.16f;
-            for (int i = 0; i < order.Count; i++) StartCoroutine(FlyBack(order[i], i * stagger, flight));
+            for (int i = 0; i < order.Count; i++) StartCoroutine(FlyBack(order[i], i * stagger, flight, i));
             StartCoroutine(CamMove(cam, c + side * (len * 0.75f + 4f) + Vector3.up * 3f + axis * 2f, c + Vector3.up * 0.3f, order.Count * stagger + flight, 40f));
             yield return new WaitForSeconds(order.Count * stagger + flight + 0.1f);
 
@@ -957,6 +958,7 @@ namespace MageHero
                 CineGlow.Burst(c + axis * f * len + Vector3.up * 0.4f, new Color(1.6f, 2.4f, 2.6f), 14, 1.6f, 0.1f, 1f, -0.3f);
             }
             CameraShake3D.Shake(0.12f, 0.3f);
+            MageAudio.PlayBridgeRepair(MageAudio.BridgeRepairSound.Repaired, c);
             foreach (var p in pieces) for (int i = 0; i < p.rs.Length; i++) if (p.rs[i] != null) p.rs[i].sharedMaterial = p.mats[i];
             Destroy(lightGo);
 
@@ -979,11 +981,11 @@ namespace MageHero
         }
 
         /// Una pieza sale del agua y vuela en arco hasta su sitio, girando, con estela dorada y destello al encajar.
-        IEnumerator FlyBack(Piece p, float delay, float seconds)
+        IEnumerator FlyBack(Piece p, float delay, float seconds, int order = 0)
         {
             yield return new WaitForSeconds(delay);
             if (p.t == null) yield break;
-            if ((p.t.position - p.pos).sqrMagnitude < 0.01f) { CineGlow.Burst(p.pos, new Color(2.6f, 2.1f, 0.9f), 8, 0.8f, 0.07f, 0.6f, -0.2f); yield break; }   // no se movió
+            if ((p.t.position - p.pos).sqrMagnitude < 0.01f) { CineGlow.Burst(p.pos, new Color(2.6f, 2.1f, 0.9f), 8, 0.8f, 0.07f, 0.6f, -0.2f); yield break; }   // no se movió (sin sonido)
             Vector3 a = p.t.position; Quaternion ra = p.t.rotation;
             Vector3 mid = Vector3.Lerp(a, p.pos, 0.5f) + Vector3.up * 2.4f;
             var trail = CineGlow.Motes("Estela", p.t, Vector3.zero, new Color(2.2f, 1.7f, 0.6f), 50f, 0.1f, 0.2f, 0.6f, 0.25f, -0.1f);
@@ -1000,6 +1002,7 @@ namespace MageHero
             trail.Stop(); Destroy(trail.gameObject, 1f);
             CineGlow.Burst(p.pos, new Color(2.6f, 2.1f, 0.9f), 18, 1.2f, 0.08f, 0.7f, -0.2f);
             CameraShake3D.Shake(0.04f, 0.1f);
+            MageAudio.PlayBridgeRepair(MageAudio.BridgeRepairSound.PieceSnap, p.pos, order);
         }
 
         /// Números dorados que suben del río mientras se repara el puente.
