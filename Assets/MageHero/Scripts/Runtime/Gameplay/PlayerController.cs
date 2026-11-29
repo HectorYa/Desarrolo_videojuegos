@@ -35,6 +35,7 @@ namespace MageHero
         float verticalVelocity;
         float lastGroundedTime = -10f, lastJumpPressTime = -10f;
         bool jumping;
+        float slideBlockedTime;      // tiempo que el deslizamiento lleva sin hacer bajar al mago (empujando contra agua o muro)
 
         public bool IsJumping { get { return jumping; } }
 
@@ -104,10 +105,18 @@ namespace MageHero
             Vector3 velocity = planarVelocity;
             velocity.y += verticalVelocity;
 
-            if (sensor != null && sensor.IsGrounded && sensor.SlopeAngle > cc.slopeLimit)
+            // En pendientes demasiado empinadas el mago resbala hacia abajo... salvo que el resbalón esté bloqueado
+            // (p. ej. contra la orilla del río): antes empujaba sin fin contra el agua y el mago quedaba clavado.
+            bool sliding = onSteepSlope && slideBlockedTime < 0.25f;
+            if (sliding)
                 velocity += Vector3.ProjectOnPlane(Vector3.down, sensor.Normal).normalized * slideSpeed;
 
+            float yBefore = transform.position.y;
             cc.Move(velocity * Time.deltaTime);
+
+            // Se vuelve a resbalar en cuanto el mago sale de la pendiente empinada.
+            if (!onSteepSlope) slideBlockedTime = 0f;
+            else if (sliding && yBefore - transform.position.y < 0.002f) slideBlockedTime += Time.deltaTime;
 
             Vector3 flat = new Vector3(planarVelocity.x, 0f, planarVelocity.z);
             if (flat.sqrMagnitude > 0.05f)

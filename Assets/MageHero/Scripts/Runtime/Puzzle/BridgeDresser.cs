@@ -36,6 +36,7 @@ namespace MageHero
             foreach (var d in decks) DressDeck(d);
             foreach (var r in rails) DressRail(r);
             foreach (var p in pilings) DressPiling(p);
+            BridgeKit.Apply(decks);                                  // suelo firme, barandas invisibles y rampas: igual en todos
         }
 
         // ------------------------------------------------------------------ utilidades

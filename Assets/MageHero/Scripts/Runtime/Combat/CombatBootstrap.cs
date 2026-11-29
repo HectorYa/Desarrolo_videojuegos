@@ -56,6 +56,8 @@ namespace MageHero
             }
             if (player.GetComponent<PlayerRespawn3D>() == null && player.GetComponent<CharacterController>() != null)
                 player.AddComponent<PlayerRespawn3D>();
+            if (player.GetComponent<PlayerSafety>() == null && player.GetComponent<CharacterController>() != null)
+                player.AddComponent<PlayerSafety>();                // última posición segura y anti-atasco (orilla del río)
         }
 
         static int SetupEnemies()
