@@ -199,7 +199,9 @@ namespace MageHero
             {
                 yield return new WaitForSeconds(Random.Range(randomMageInterval.x, randomMageInterval.y));
                 var ui = UIManager.Instance;
-                bool busy = ui == null || ui.IsModalOpen || ui.InCinematic || GameOverScreen.IsOpen;
+                // Tampoco durante la cinemática de apertura ni el tutorial del Gólem (el jugador aún está aprendiendo).
+                bool busy = ui == null || ui.IsModalOpen || ui.InCinematic || GameOverScreen.IsOpen
+                            || IntroCinematic.IsPlaying || GolemTutorial.IsRunning;
                 if (busy || playerHealth == null || playerHealth.IsDead || EvilMage.All.Count >= maxEvilMages) continue;
                 Vector3 pp = playerHealth.transform.position;
                 for (int attempt = 0; attempt < 12; attempt++)

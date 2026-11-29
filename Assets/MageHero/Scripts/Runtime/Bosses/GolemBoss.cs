@@ -451,6 +451,7 @@ namespace MageHero
             }
 
             StopCoroutine(hop);
+            RestorePlayerControl();                                  // StopCoroutine no ejecuta el finally de MageEscapeHops
             inMoment = false;                                        // detiene la rampa de cámara lenta
             Time.timeScale = prevScale > 0.5f ? prevScale : 1f;
             focus.End();
@@ -517,11 +518,22 @@ namespace MageHero
         }
 
         /// En cámara lenta el mago da saltos laterales alejándose del gólem (intenta escapar).
+        // Control del mago que MageEscapeHops apaga; se devuelve en RestorePlayerControl (también si el gólem muere).
+        PlayerController hopPc;
+        bool hopPcWas;
+
+        void RestorePlayerControl()
+        {
+            if (hopPc != null && hopPcWas) { hopPc.enabled = true; hopPc.ResetMotion(); }
+            hopPc = null; hopPcWas = false;
+        }
+
         IEnumerator MageEscapeHops()
         {
             if (playerCC == null) yield break;
             var pc = player.GetComponent<PlayerController>();
             bool pcWas = pc != null && pc.enabled;
+            hopPc = pc; hopPcWas = pcWas;
             if (pc != null) pc.enabled = false;
             try
             {
@@ -545,7 +557,7 @@ namespace MageHero
             }
             finally
             {
-                if (pc != null && pcWas) { pc.enabled = true; pc.ResetMotion(); }
+                RestorePlayerControl();
             }
         }
 
@@ -555,6 +567,7 @@ namespace MageHero
             if (dead) return;
             dead = true;
             StopAllCoroutines();
+            RestorePlayerControl();
             GolemAudio.StopLoop(ambience, 3f);
             ambience = null;
             if (Time.timeScale < 1f && !PauseMenu.IsOpen) Time.timeScale = 1f;

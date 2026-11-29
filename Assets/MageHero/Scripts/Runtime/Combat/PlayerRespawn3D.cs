@@ -58,6 +58,7 @@ namespace MageHero
             Quaternion rot = transform.rotation;
 
             if (pos.y < minValidY && safety != null) { safety.RespawnAtSafe(); pos = transform.position; }
+            pos = OutOfLava(pos);                          // si murió en la lava, revive en la orilla (si no, vuelve a morir en bucle)
 
             cc.enabled = false;                            // el CharacterController no permite teletransportar con el componente activo
             transform.SetPositionAndRotation(pos, rot);
@@ -70,6 +71,23 @@ namespace MageHero
             onRespawned.Invoke();
             StopAllCoroutines();
             StartCoroutine(Blink(respawnInvulnerability));
+        }
+
+        /// Si 'pos' cae dentro de un charco de lava, devuelve un punto en su orilla (un poco fuera del radio).
+        static Vector3 OutOfLava(Vector3 pos)
+        {
+            foreach (var lava in FindObjectsByType<LavaHazard>(FindObjectsSortMode.None))
+            {
+                if (lava == null) continue;
+                Vector3 d = pos - lava.transform.position; d.y = 0f;
+                if (d.magnitude > lava.radius + 0.5f) continue;
+                if (d.sqrMagnitude < 0.01f) d = Vector3.forward;
+                Vector3 p = lava.transform.position + d.normalized * (lava.radius + 1.5f);
+                p.y = pos.y;
+                if (RuntimeMaterials.Ground(p, out Vector3 g)) p = g + Vector3.up * 0.1f;
+                pos = p;
+            }
+            return pos;
         }
 
         IEnumerator Blink(float seconds)

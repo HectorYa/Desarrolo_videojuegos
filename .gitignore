@@ -7,3 +7,15 @@
 *.csproj
 *.sln
 .vs/
+
+# Copias locales que no deben subirse
+[Aa]ssets/_Recovery/
+[Aa]ssets/_Recovery.meta
+[Aa]ssets/Claude outputs/
+[Aa]ssets/Claude outputs.meta
+# Scripts de ayuda locales (git)
+/sincronizar_main.bat
+/resolver_conflicto.bat
+/subir_jefes.bat
+/subir_a_mi_fork.bat
+/estado_qa.bat
