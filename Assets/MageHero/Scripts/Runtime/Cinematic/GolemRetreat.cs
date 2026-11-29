@@ -24,6 +24,7 @@ namespace MageHero
         {
             var ui = UIManager.Instance;
             ui?.SetObjective("Sigue el camino iluminado y derrota al Gólem de Piedra");
+            GuideDots.Show();                                   // puntos morados en el suelo hasta el jefe
             if (player == null) { var p = GameObject.FindWithTag("Player"); if (p != null) player = p.transform; }
             if (spirit != null) StartCoroutine(SpiritFarewell());
             if (golem == null) { Destroy(gameObject); yield break; }

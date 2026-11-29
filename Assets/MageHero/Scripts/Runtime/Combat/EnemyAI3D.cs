@@ -38,11 +38,28 @@ namespace MageHero
         public float attackDamage = 10f;
         public float attackCooldown = 1.2f;
 
+        [Header("Territorio")]
+        [Tooltip("Pasea por su territorio cuando no persigue al jugador (en vez de quedarse quieto en su sitio).")]
+        public bool roamTerritory = false;
+        [Tooltip("Radio de los paseos alrededor del punto de origen.")]
+        public float roamRadius = 18f;
+        [Tooltip("Velocidad del paseo respecto a moveSpeed.")]
+        [Range(0.2f, 1f)] public float roamSpeedFactor = 0.55f;
+        public Vector2 roamPause = new Vector2(1.5f, 4f);
+        [Tooltip("Solo pasea: no detecta ni ataca (jefes dormidos).")]
+        public bool passive = false;
+
         [Header("Visual")]
         [Tooltip("Hijo que rebota/se aplasta (el 'Body' del enemigo numérico).")]
         public Transform body;
 
         public State CurrentState { get; private set; }
+        /// Centro del territorio (donde apareció).
+        public Vector3 Home => home;
+
+        Vector3 roamTarget;
+        bool hasRoamTarget;
+        float roamWaitUntil, speedFactor = 1f;
 
         static readonly List<EnemyAI3D> all = new List<EnemyAI3D>();
 
@@ -102,7 +119,8 @@ namespace MageHero
 
         void Think()
         {
-            if (player == null || playerHealth == null || playerHealth.IsDead || Time.time < calmUntil)
+            speedFactor = 1f;
+            if (passive || player == null || playerHealth == null || playerHealth.IsDead || Time.time < calmUntil)
             {
                 GoHome();
                 return;
@@ -160,8 +178,44 @@ namespace MageHero
         void GoHome()
         {
             Vector3 d = home - transform.position; d.y = 0f;
+            if (roamTerritory && d.magnitude <= roamRadius + 2f) { Roam(); return; }
+            hasRoamTarget = false;
             if (d.sqrMagnitude > 0.5f) { CurrentState = State.Return; MoveTowards(home); }
             else { CurrentState = State.Idle; Stop(); }
+        }
+
+        /// Paseo libre por el territorio: va a un punto al azar (con suelo y sin obstáculos), se para un rato y elige otro.
+        void Roam()
+        {
+            CurrentState = State.Idle;
+            if (Time.time < roamWaitUntil) { Stop(); return; }
+            if (!hasRoamTarget && !PickRoamTarget()) { roamWaitUntil = Time.time + 1f; Stop(); return; }
+
+            Vector3 to = roamTarget - transform.position; to.y = 0f;
+            if (to.magnitude < Mathf.Max(1f, bodyRadius * 1.5f) || stuckStrikes >= 2)
+            {
+                hasRoamTarget = false;
+                roamWaitUntil = Time.time + Random.Range(roamPause.x, roamPause.y);
+                Stop();
+                return;
+            }
+            speedFactor = roamSpeedFactor;
+            MoveTowards(roamTarget);
+        }
+
+        bool PickRoamTarget()
+        {
+            for (int i = 0; i < 10; i++)
+            {
+                Vector2 r = Random.insideUnitCircle * roamRadius;
+                Vector3 c = home + new Vector3(r.x, 0f, r.y);
+                if (Vector3.Distance(c, transform.position) < roamRadius * 0.3f) continue;     // paseos con sentido, no pasitos
+                if (!RuntimeMaterials.Ground(c, out Vector3 g)) continue;
+                if (obstacleMask != 0 && Physics.CheckSphere(g + Vector3.up * (bodyRadius + 0.3f), bodyRadius, obstacleMask, QueryTriggerInteraction.Ignore)) continue;
+                roamTarget = g; hasRoamTarget = true;
+                return true;
+            }
+            return false;
         }
 
         void MoveTowards(Vector3 target)
@@ -170,11 +224,11 @@ namespace MageHero
             if (to.sqrMagnitude < 0.0001f) return;
             Face(to);
 
-            if (agent != null) { agent.isStopped = false; agent.SetDestination(target); return; }
+            if (agent != null) { agent.speed = moveSpeed * speedFactor; agent.isStopped = false; agent.SetDestination(target); return; }
 
             Vector3 dir = to.normalized;
             dir += Separation() * 0.8f; dir.y = 0f; dir.Normalize();
-            float step = moveSpeed * Time.deltaTime;
+            float step = moveSpeed * speedFactor * Time.deltaTime;
 
             // Soltándose de un atasco: sigue la dirección de escape un momento.
             if (Time.time < unstickUntil) dir = unstickDir;

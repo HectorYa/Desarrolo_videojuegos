@@ -15,6 +15,9 @@ namespace MageHero
         public static Vector3 BossPosition { get; private set; }
         public static string BossName { get; private set; }
         public static int Version { get; private set; }
+        /// Puntos del camino sobre el suelo (cada ~2.5 m) desde el inicio hasta el borde de la arena (puntos guía).
+        public static List<Vector3> GuideRoute { get; private set; }
+        public static float ArenaRadius { get; private set; } = 8f;
 
         public float lanternSpacing = 7f;
         public float arenaRadius = 8f;
@@ -66,6 +69,10 @@ namespace MageHero
                 Lantern(p, post, RuntimeMaterials.Glow(orbCol), orbCol, n % 3 == 0);
             }
             MapRoute = BuildMapRoute(pts, bossAt);
+            ArenaRadius = arenaRadius;
+            GuideRoute = new List<Vector3>();
+            for (float d = 0f; d <= bossAt - arenaRadius; d += 2.5f)
+                if (RuntimeMaterials.Ground(Sample(pts, d, out _), out Vector3 gp)) GuideRoute.Add(gp);   // en el agua o el puente se salta
 
             BuildArena(arena, post);
             FinalBoss.Spawn(arena, BossName);
@@ -137,6 +144,6 @@ namespace MageHero
         static float Length(Vector2[] q) { float s = 0f; for (int i = 1; i < q.Length; i++) s += Vector2.Distance(q[i], q[i - 1]); return s; }
         static float Flat(Vector3 v) { v.y = 0f; return v.magnitude; }
 
-        void OnDestroy() { MapRoute = null; Version++; }
+        void OnDestroy() { MapRoute = null; GuideRoute = null; Version++; }
     }
 }

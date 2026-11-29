@@ -92,6 +92,7 @@ namespace MageHero
             HealthSystem.AnyDied += OnAnyDied;
             BuildHud();
             BossPath.BuildForCurrentLevel();
+            StartCoroutine(GuideDots.AutoShowAtLevelStart());    // puntos guía hasta el jefe (en el Nivel 1, tras el tutorial)
             for (int i = 0; i < evilMagesAtStart; i++) SpawnEvilMage(Random.value < 0.5f ? 1 : 2);
             StartCoroutine(RandomEvilMages());
             PlaceShieldPotions();

@@ -3124,9 +3124,17 @@ MonoBehaviour:
   leashRange: 30
   moveSpeed: 2.3
   turnSpeed: 6
+  bodyRadius: 0.5
+  probeHeight: 0.9
   attackRange: 1.7
+  meleeEnabled: 1
   attackDamage: 10
   attackCooldown: 1.2
+  roamTerritory: 0
+  roamRadius: 18
+  roamSpeedFactor: 0.55
+  roamPause: {x: 1.5, y: 4}
+  passive: 0
   body: {fileID: 0}
 --- !u!114 &36693870
 MonoBehaviour:
@@ -24764,8 +24772,8 @@ Transform:
   m_GameObject: {fileID: 278165993}
   serializedVersion: 2
   m_LocalRotation: {x: -0, y: -0, z: -0, w: 1}
-  m_LocalPosition: {x: -4.4400005, y: 0.3499999, z: 0}
-  m_LocalScale: {x: 0.12, y: 0.5, z: 14}
+  m_LocalPosition: {x: -4.4400005, y: 0.3499999, z: 1}
+  m_LocalScale: {x: 0.12, y: 0.5, z: 16}
   m_ConstrainProportionsScale: 0
   m_Children: []
   m_Father: {fileID: 886433941}
@@ -28040,6 +28048,8 @@ MonoBehaviour:
   arrow: {fileID: 1891517091}
   info: {fileID: 1146715646}
   player: {fileID: 134256955}
+  mapSize: 560
+  zoneRadius: 30
 --- !u!114 &311892572
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -28073,6 +28083,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::MageHero.MenuController
   hotkeyScenes: []
+  styledMenu: 1
 --- !u!114 &311892574
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -35843,6 +35854,11 @@ MonoBehaviour:
   followSharpness: 5
   lookHeight: 0.8
   groundClearance: 3
+  mouseYawSpeed: 0.25
+  mousePitchSpeed: 0.18
+  invertY: 0
+  minPitch: 20
+  maxPitch: 80
 --- !u!81 &401135722
 AudioListener:
   m_ObjectHideFlags: 0
@@ -47065,9 +47081,17 @@ MonoBehaviour:
   leashRange: 30
   moveSpeed: 2.3
   turnSpeed: 6
+  bodyRadius: 0.5
+  probeHeight: 0.9
   attackRange: 1.7
+  meleeEnabled: 1
   attackDamage: 10
   attackCooldown: 1.2
+  roamTerritory: 0
+  roamRadius: 18
+  roamSpeedFactor: 0.55
+  roamPause: {x: 1.5, y: 4}
+  passive: 0
   body: {fileID: 0}
 --- !u!114 &518925002
 MonoBehaviour:
@@ -73010,9 +73034,17 @@ MonoBehaviour:
   leashRange: 30
   moveSpeed: 2.3
   turnSpeed: 6
+  bodyRadius: 0.5
+  probeHeight: 0.9
   attackRange: 1.7
+  meleeEnabled: 1
   attackDamage: 10
   attackCooldown: 1.2
+  roamTerritory: 0
+  roamRadius: 18
+  roamSpeedFactor: 0.55
+  roamPause: {x: 1.5, y: 4}
+  passive: 0
   body: {fileID: 0}
 --- !u!114 &785575648
 MonoBehaviour:
@@ -82944,8 +82976,8 @@ Transform:
   m_GameObject: {fileID: 880505013}
   serializedVersion: 2
   m_LocalRotation: {x: -0, y: -0, z: -0, w: 1}
-  m_LocalPosition: {x: 0, y: 0, z: 0}
-  m_LocalScale: {x: 9, y: 0.2, z: 14}
+  m_LocalPosition: {x: 0, y: 0, z: 1}
+  m_LocalScale: {x: 9, y: 0.2, z: 16}
   m_ConstrainProportionsScale: 0
   m_Children: []
   m_Father: {fileID: 886433941}
@@ -94820,9 +94852,17 @@ MonoBehaviour:
   leashRange: 30
   moveSpeed: 2.3
   turnSpeed: 6
+  bodyRadius: 0.5
+  probeHeight: 0.9
   attackRange: 1.7
+  meleeEnabled: 1
   attackDamage: 10
   attackCooldown: 1.2
+  roamTerritory: 0
+  roamRadius: 18
+  roamSpeedFactor: 0.55
+  roamPause: {x: 1.5, y: 4}
+  passive: 0
   body: {fileID: 0}
 --- !u!114 &995869191
 MonoBehaviour:
@@ -110144,9 +110184,17 @@ MonoBehaviour:
   leashRange: 30
   moveSpeed: 2.3
   turnSpeed: 6
+  bodyRadius: 0.5
+  probeHeight: 0.9
   attackRange: 1.7
+  meleeEnabled: 1
   attackDamage: 10
   attackCooldown: 1.2
+  roamTerritory: 0
+  roamRadius: 18
+  roamSpeedFactor: 0.55
+  roamPause: {x: 1.5, y: 4}
+  passive: 0
   body: {fileID: 0}
 --- !u!114 &1144448424
 MonoBehaviour:
@@ -114923,7 +114971,7 @@ MonoBehaviour:
     m_FontStyle: 1
     m_BestFit: 0
     m_MinSize: 10
-    m_MaxSize: 40
+    m_MaxSize: 46
     m_Alignment: 4
     m_AlignByGeometry: 0
     m_RichText: 1
@@ -137111,9 +137159,17 @@ MonoBehaviour:
   leashRange: 30
   moveSpeed: 2.3
   turnSpeed: 6
+  bodyRadius: 0.5
+  probeHeight: 0.9
   attackRange: 1.7
+  meleeEnabled: 1
   attackDamage: 10
   attackCooldown: 1.2
+  roamTerritory: 0
+  roamRadius: 18
+  roamSpeedFactor: 0.55
+  roamPause: {x: 1.5, y: 4}
+  passive: 0
   body: {fileID: 0}
 --- !u!114 &1427391738
 MonoBehaviour:
@@ -148606,9 +148662,17 @@ MonoBehaviour:
   leashRange: 30
   moveSpeed: 2.3
   turnSpeed: 6
+  bodyRadius: 0.5
+  probeHeight: 0.9
   attackRange: 1.7
+  meleeEnabled: 1
   attackDamage: 10
   attackCooldown: 1.2
+  roamTerritory: 0
+  roamRadius: 18
+  roamSpeedFactor: 0.55
+  roamPause: {x: 1.5, y: 4}
+  passive: 0
   body: {fileID: 0}
 --- !u!114 &1544891485
 MonoBehaviour:
@@ -179249,8 +179313,8 @@ Transform:
   m_GameObject: {fileID: 1758636677}
   serializedVersion: 2
   m_LocalRotation: {x: -0, y: -0, z: -0, w: 1}
-  m_LocalPosition: {x: 4.4399996, y: 0.3499999, z: 0}
-  m_LocalScale: {x: 0.12, y: 0.5, z: 14}
+  m_LocalPosition: {x: 4.4399996, y: 0.3499999, z: 1}
+  m_LocalScale: {x: 0.12, y: 0.5, z: 16}
   m_ConstrainProportionsScale: 0
   m_Children: []
   m_Father: {fileID: 886433941}
@@ -193238,9 +193302,17 @@ MonoBehaviour:
   leashRange: 30
   moveSpeed: 2.3
   turnSpeed: 6
+  bodyRadius: 0.5
+  probeHeight: 0.9
   attackRange: 1.7
+  meleeEnabled: 1
   attackDamage: 10
   attackCooldown: 1.2
+  roamTerritory: 0
+  roamRadius: 18
+  roamSpeedFactor: 0.55
+  roamPause: {x: 1.5, y: 4}
+  passive: 0
   body: {fileID: 0}
 --- !u!114 &1887867342
 MonoBehaviour:
@@ -204267,21 +204339,6 @@ MeshFilter:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 2013790014}
   m_Mesh: {fileID: 4300000, guid: 74796106435d8ee468f21bcaacbfe8c7, type: 2}
---- !u!115 &2014817520
-MonoScript:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_Name: 
-  serializedVersion: 7
-  m_DefaultReferences: {}
-  m_Icon: {fileID: 0}
-  m_Type: 0
-  m_ExecutionOrder: 0
-  m_ClassName: Billboard
-  m_Namespace: MageHero
-  m_AssemblyName: Assembly-CSharp
 --- !u!1 &2015096803
 GameObject:
   m_ObjectHideFlags: 0
@@ -208848,9 +208905,17 @@ MonoBehaviour:
   leashRange: 30
   moveSpeed: 2.3
   turnSpeed: 6
+  bodyRadius: 0.5
+  probeHeight: 0.9
   attackRange: 1.7
+  meleeEnabled: 1
   attackDamage: 10
   attackCooldown: 1.2
+  roamTerritory: 0
+  roamRadius: 18
+  roamSpeedFactor: 0.55
+  roamPause: {x: 1.5, y: 4}
+  passive: 0
   body: {fileID: 0}
 --- !u!114 &2067129365
 MonoBehaviour:
@@ -210560,9 +210625,9 @@ MonoBehaviour:
     m_HorizontalOverflow: 1
     m_VerticalOverflow: 1
     m_LineSpacing: 1
-  m_Text: "WASD: caminar \xB7 Shift: correr \xB7 Clic: hechizo al punto \xB7 Espacio: saltar \xB7 Enter:
-    hechizo al frente \xB7 F: interactuar \xB7 H: pista \xB7 Q/E o clic derecho: girar \xB7 M: mapa
-    \xB7 Esc: men\xFA"
+  m_Text: "WASD: caminar \xB7 Shift: correr \xB7 Clic: hechizo al punto \xB7 Espacio:
+    saltar \xB7 Enter: hechizo al frente \xB7 F: interactuar \xB7 H: pista \xB7 Q/E
+    o clic derecho: girar \xB7 M: mapa \xB7 Esc: men\xFA"
 --- !u!222 &2077906293
 CanvasRenderer:
   m_ObjectHideFlags: 0

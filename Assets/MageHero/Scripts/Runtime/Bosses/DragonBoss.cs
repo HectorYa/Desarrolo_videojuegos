@@ -211,10 +211,106 @@ namespace MageHero
             CameraShake3D.Shake(0.3f, 0.8f);
             roarUntil = Time.time + 1.5f; spreadUntil = Time.time + 1.9f;
             yield return new WaitForSeconds(1.6f);
+            yield return StartCoroutine(EnragedFlightChase());
             if (ai != null) ai.moveSpeed *= 1.25f;
             cooldown *= 0.9f;
             nextAbility = Time.time + 1.5f;
             busy = false;
+        }
+
+        [Header("Furia: persecución en vuelo (Azhar)")]
+        public float furyFlightHeight = 7.5f;    // altura del vuelo (más alto que el vuelo en círculo)
+        public float furyChaseSeconds = 9f;      // cuánto dura la persecución
+        public float furyChaseSpeed = 5.2f;      // m/s (el mago corre a ~4.2: hay que esquivar, no basta con huir)
+        public float furyBurstInterval = 1.3f;   // segundos entre ráfagas
+        public float furyBurstDamage = 10f;
+
+        /// Al enfurecerse: despega muy alto, persigue al mago volando y le suelta ráfagas de fuego desde el aire.
+        /// Cada ráfaga son 3 bolas en parábola con marca roja en el suelo (se pueden esquivar) que dejan fuego unos
+        /// segundos. Al terminar aterriza donde esté y sigue la pelea en tierra.
+        IEnumerator EnragedFlightChase()
+        {
+            bool aiWas = ai != null && ai.enabled;
+            if (ai != null) ai.enabled = false;
+            string name = boss != null ? boss.bossName : "El dragón";
+
+            // Despegue
+            for (float t = 0f; t < 0.6f; t += Time.deltaTime) { crouch = Mathf.Clamp01(t / 0.4f); yield return null; }
+            crouch = 0f;
+            Dust(transform.position, 50, 4f);
+            CameraShake3D.Shake(0.25f, 0.5f);
+            flyHeight = furyFlightHeight; flying = true;
+            UIManager.Instance?.ShowMessage($"¡{name} te persigue desde el cielo!  Esquiva las marcas de fuego", 3f);
+            yield return new WaitForSeconds(1.1f);
+
+            // Persecución
+            float nextBurst = Time.time + 0.5f;
+            for (float t = 0f; t < furyChaseSeconds && player != null && !hs.IsDead; t += Time.deltaTime)
+            {
+                Vector3 to = player.position - transform.position; to.y = 0f;
+                float dist = to.magnitude;
+                // Se queda un poco detrás del mago (no encima) para que se le vea venir.
+                Vector3 goal = player.position - (dist > 0.01f ? to / dist : transform.forward) * 4f;
+                // No sale de su territorio: si el mago huye lejos, lo espera volando en el borde.
+                if (ai != null && boss != null)
+                {
+                    Vector3 off = goal - ai.Home; off.y = 0f;
+                    if (off.magnitude > boss.territoryRadius) goal = ai.Home + off.normalized * boss.territoryRadius;
+                }
+                Vector3 step = goal - transform.position; step.y = 0f;
+                if (step.magnitude > 0.2f)
+                {
+                    Vector3 next = transform.position + Vector3.ClampMagnitude(step, furyChaseSpeed * Time.deltaTime);
+                    if (Physics.Raycast(next + Vector3.up * 20f, Vector3.down, out RaycastHit g, 40f, groundMask, QueryTriggerInteraction.Ignore))
+                    {
+                        next.y = Mathf.Lerp(transform.position.y, g.point.y, Time.deltaTime * 6f);
+                        transform.position = next;           // sin suelo debajo (fuera del mapa) no avanza
+                    }
+                }
+                FacePlayer(5f);
+
+                if (Time.time >= nextBurst && !PlayerStatus.Frozen)
+                {
+                    nextBurst = Time.time + furyBurstInterval;
+                    StartCoroutine(FireBurstFromSky());
+                }
+                yield return null;
+            }
+
+            // Aterrizaje donde esté
+            flying = false; flyHeight = HoverHeight;
+            yield return new WaitForSeconds(0.9f);
+            CameraShake3D.Shake(0.35f, 0.5f);
+            Dust(transform.position, 46, 3.2f);
+            if (ai != null) ai.enabled = aiWas;
+        }
+
+        /// Ráfaga desde el aire: carga fuego en la boca y lanza 3 bolas en abanico hacia donde va el mago.
+        IEnumerator FireBurstFromSky()
+        {
+            var h = heads[0];
+            var spec = h.rig.spec;
+            Cast(h, spec.breathCore, spec.breathGlow, 0.35f);
+            roarUntil = Time.time + 0.3f;
+            yield return new WaitForSeconds(0.35f);
+            if (player == null || hs.IsDead) yield break;
+
+            Vector3 from = h.rig.mouth.position;
+            Vector3 aim = BossKit.Predict(player, 0.7f);
+            Vector3 side = Vector3.Cross(Vector3.up, aim - transform.position); side.y = 0f;
+            side = side.sqrMagnitude > 0.01f ? side.normalized : transform.right;
+            foreach (float o in new[] { -2f, 0f, 2f })
+            {
+                Vector3 target = GroundPoint(aim + side * o);
+                var ball = RuntimeMaterials.Prim(PrimitiveType.Sphere, "RafagaFuego", null, from, Vector3.one * 0.75f, RuntimeMaterials.Glow(spec.breathCore), false);
+                RuntimeMaterials.Prim(PrimitiveType.Sphere, "Halo", ball.transform, Vector3.zero, Vector3.one * 1.5f, RuntimeMaterials.GlowTransparent(new Color(spec.breathGlow.r, spec.breathGlow.g, spec.breathGlow.b, 0.35f)), false);
+                var trail = ball.AddComponent<TrailRenderer>();
+                trail.time = 0.3f; trail.startWidth = 0.8f; trail.endWidth = 0f;
+                trail.sharedMaterial = RuntimeMaterials.Glow(spec.breathGlow); trail.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
+                var arc = ArcProjectile.Launch(ball, from, target, 0.85f, 0.6f, furyBurstDamage, 1.6f, spec.breathGlow);
+                arc.Landed += p => DragonHazards.FirePatch(p, 1.1f, 2.5f, ringFireDamage);
+            }
+            HitFX.Spark(from, spec.breathGlow, 0.8f);
         }
 
         /// Embestida: agacha la cabeza y escarba (aviso), luego corre en línea recta hacia donde estaba el mago.
